@@ -8,17 +8,19 @@ import { useGamification, type LessonCompletionResult } from '@/context/Gamifica
 import { LessonCelebrationCard } from '@/components/LessonCelebrationCard';
 import { ReflectionsSection } from '@/components/ReflectionsSection';
 import { ShareQuoteModal } from '@/components/ShareQuoteModal';
+import { CoverImage } from '@/components/CoverImage';
 import { SPEECH_SUPPORTED, buildPostSpeechText } from '@/hooks/useSpeech';
 import { useNarration } from '@/hooks/useNarration';
 
 interface PostDetailProps {
   post: Post;
+  coverUrl: string;
   onClose: () => void;
   onRequireAuth: () => void;
   onRequireUpgrade: () => void;
 }
 
-export function PostDetail({ post, onClose, onRequireAuth, onRequireUpgrade }: PostDetailProps) {
+export function PostDetail({ post, coverUrl, onClose, onRequireAuth, onRequireUpgrade }: PostDetailProps) {
   const { user, profile } = useAuth();
   const { isLessonCompleted, completeLesson } = useGamification();
   const [celebration, setCelebration] = useState<LessonCompletionResult | null>(null);
@@ -205,37 +207,26 @@ export function PostDetail({ post, onClose, onRequireAuth, onRequireUpgrade }: P
 
           {/* Article */}
           <article className="animate-slide-up overflow-hidden rounded-3xl border border-ink-800 bg-ink-900/80 shadow-2xl shadow-black/50">
-            {/* Hero image */}
-            {post.image_url && (
-              <div className="relative h-56 overflow-hidden sm:h-80">
-                <img src={post.image_url} alt="" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent" />
-                <div className="absolute bottom-4 left-6 flex items-center gap-3 sm:left-10">
-                  <span className="inline-flex items-center rounded-full border border-gold-500/30 bg-ink-950/70 px-3.5 py-1.5 text-xs font-medium tracking-wide text-gold-400 backdrop-blur-sm">
-                    {post.category}
+            <div className="relative h-56 overflow-hidden sm:h-80">
+              <CoverImage
+                src={coverUrl}
+                alt={post.title}
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent" />
+              <div className="absolute bottom-4 left-6 flex items-center gap-3 sm:left-10">
+                <span className="inline-flex items-center rounded-full border border-gold-500/30 bg-ink-950/70 px-3.5 py-1.5 text-xs font-medium tracking-wide text-gold-400 backdrop-blur-sm">
+                  {post.category}
+                </span>
+                {!post.is_curated && (
+                  <span className="inline-flex items-center rounded-full border border-sage-600/30 bg-ink-950/70 px-3.5 py-1.5 text-xs font-medium tracking-wide text-sage-400 backdrop-blur-sm">
+                    Community
                   </span>
-                  {!post.is_curated && (
-                    <span className="inline-flex items-center rounded-full border border-sage-600/30 bg-ink-950/70 px-3.5 py-1.5 text-xs font-medium tracking-wide text-sage-400 backdrop-blur-sm">
-                      Community
-                    </span>
-                  )}
-                </div>
+                )}
               </div>
-            )}
+            </div>
 
             <div className="p-6 sm:p-10 md:p-14">
-              {!post.image_url && (
-                <div className="mb-6 flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center rounded-full border border-gold-500/30 bg-gold-500/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-gold-400">
-                    {post.category}
-                  </span>
-                  {!post.is_curated && (
-                    <span className="inline-flex items-center rounded-full border border-sage-600/30 bg-sage-600/10 px-3.5 py-1.5 text-xs font-medium tracking-wide text-sage-400">
-                      Community
-                    </span>
-                  )}
-                </div>
-              )}
 
               <h1 className="mb-4 font-serif text-2xl font-semibold leading-tight text-ink-100 text-balance sm:text-3xl md:text-4xl">
                 {post.title}

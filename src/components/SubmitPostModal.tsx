@@ -8,15 +8,6 @@ interface SubmitPostModalProps {
   onSubmitted: () => void;
 }
 
-const ANIME_IMAGES = [
-  'https://images.pexels.com/photos/3022717/pexels-photo-3022717.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-  'https://images.pexels.com/photos/5426418/pexels-photo-5426418.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-  'https://images.pexels.com/photos/4024211/pexels-photo-4024211.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-  'https://images.pexels.com/photos/22866319/pexels-photo-22866319.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-  'https://images.pexels.com/photos/38454106/pexels-photo-38454106.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-  'https://images.pexels.com/photos/5493069/pexels-photo-5493069.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1',
-];
-
 export function SubmitPostModal({ onClose, onSubmitted }: SubmitPostModalProps) {
   const { user, profile } = useAuth();
   const [title, setTitle] = useState('');
@@ -25,7 +16,6 @@ export function SubmitPostModal({ onClose, onSubmitted }: SubmitPostModalProps) 
   const [body, setBody] = useState('');
   const [sourceTitle, setSourceTitle] = useState('');
   const [sourceAuthor, setSourceAuthor] = useState('');
-  const [selectedImage, setSelectedImage] = useState(ANIME_IMAGES[0]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,7 +53,6 @@ export function SubmitPostModal({ onClose, onSubmitted }: SubmitPostModalProps) 
       body: sections,
       source_title: sourceTitle.trim() || null,
       source_author: sourceAuthor.trim() || null,
-      image_url: selectedImage,
       author_name: profile?.username ?? 'Anonymous',
       author_id: user.id,
       is_curated: false,
@@ -194,28 +183,6 @@ export function SubmitPostModal({ onClose, onSubmitted }: SubmitPostModalProps) 
                     placeholder="e.g. Marcus Aurelius"
                     className="w-full rounded-xl border border-ink-700 bg-ink-900/60 px-4 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 focus:border-gold-500/50 focus:outline-none focus:ring-1 focus:ring-gold-500/30"
                   />
-                </div>
-              </div>
-
-              {/* Image picker */}
-              <div>
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-ink-400">
-                  Choose an Anime Visual
-                </label>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {ANIME_IMAGES.map((img) => (
-                    <button
-                      key={img}
-                      onClick={() => setSelectedImage(img)}
-                      className={`relative h-16 overflow-hidden rounded-lg border-2 transition-all ${
-                        selectedImage === img
-                          ? 'border-gold-500 ring-2 ring-gold-500/30'
-                          : 'border-ink-700 hover:border-ink-600'
-                      }`}
-                    >
-                      <img src={img} alt="" className="h-full w-full object-cover" />
-                    </button>
-                  ))}
                 </div>
               </div>
 

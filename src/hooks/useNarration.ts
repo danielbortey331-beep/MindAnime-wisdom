@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase, functionsUrl, type Post } from '@/lib/supabase';
-import type { Post } from '@/lib/supabase';
 
 export const SPEECH_SUPPORTED = typeof window !== 'undefined' && 'speechSynthesis' in window;
 

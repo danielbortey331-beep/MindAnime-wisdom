@@ -25,11 +25,18 @@ import { SettingsSheet } from '@/components/SettingsSheet';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { startReminderWatcher } from '@/lib/reminders';
 import { BottomTabBar, type TabId } from '@/components/BottomTabBar';
+import { CoverImage } from '@/components/CoverImage';
+import { getCoverAssignments, getCoverUrl } from '@/lib/covers';
 
 interface FeedPost extends Post {
   vote_count: number;
   has_voted: boolean;
   comment_count: number;
+}
+
+interface SelectedPost {
+  post: FeedPost;
+  coverUrl: string;
 }
 
 const WELCOME_SEEN_KEY = 'mindanime-welcome-seen';
@@ -40,7 +47,7 @@ function App() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<Category>('All');
-  const [selectedPost, setSelectedPost] = useState<FeedPost | null>(null);
+  const [selectedPost, setSelectedPost] = useState<SelectedPost | null>(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
@@ -213,14 +220,14 @@ function App() {
     fetchPosts();
   };
 
-  const handlePostClick = (post: FeedPost) => {
+  const handlePostClick = (post: FeedPost, coverUrl: string) => {
     if (!isAdmin && PREMIUM_CATEGORIES.includes(post.category)) {
       setLockedCategory(post.category);
       setShowPremiumLock(true);
       return;
     }
     if (!requireAccess()) return;
-    setSelectedPost(post);
+    setSelectedPost({ post, coverUrl });
   };
 
   const handleSubmitClick = () => {
@@ -257,6 +264,7 @@ function App() {
   const sortedPosts = [...filteredPosts].sort((a, b) =>
     sortBy === 'top' ? b.vote_count - a.vote_count : 0,
   );
+  const coverAssignments = getCoverAssignments(sortedPosts);
 
   const totalVotes = posts.reduce((sum, p) => sum + p.vote_count, 0);
   const totalComments = posts.reduce((sum, p) => sum + p.comment_count, 0);
@@ -302,9 +310,10 @@ function App() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-ink-800/60">
         <div className="absolute inset-0">
-          <img
-            src="https://images.pexels.com/photos/7677345/pexels-photo-7677345.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&dpr=1"
+          <CoverImage
+            src="/covers/psychology1_(1).jpg"
             alt=""
+            loading="eager"
             className="h-full w-full object-cover opacity-20"
           />
         </div>
@@ -458,19 +467,23 @@ function App() {
           </div>
         ) : (
           <div className="grid gap-5">
-            {sortedPosts.map((post, i) => (
-              <PostCard
-                key={post.id}
-                post={post}
-                voteCount={post.vote_count}
-                hasVoted={post.has_voted}
-                commentCount={post.comment_count}
-                onVote={() => handleVote(post.id, post.has_voted)}
-                onClick={() => handlePostClick(post)}
-                index={i}
-                locked={!user || (subStatus?.level === 'locked' && !isAdmin) || (!isAdmin && PREMIUM_CATEGORIES.includes(post.category))}
-              />
-            ))}
+            {sortedPosts.map((post, i) => {
+              const coverUrl = coverAssignments.get(post.id) ?? getCoverUrl(post.category, 0);
+              return (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  coverUrl={coverUrl}
+                  voteCount={post.vote_count}
+                  hasVoted={post.has_voted}
+                  commentCount={post.comment_count}
+                  onVote={() => handleVote(post.id, post.has_voted)}
+                  onClick={() => handlePostClick(post, coverUrl)}
+                  index={i}
+                  locked={!user || (subStatus?.level === 'locked' && !isAdmin) || (!isAdmin && PREMIUM_CATEGORIES.includes(post.category))}
+                />
+              );
+            })}
           </div>
         )}
       </section>
@@ -586,7 +599,8 @@ function App() {
       {/* Modals */}
       {selectedPost && (
         <PostDetail
-          post={selectedPost}
+          post={selectedPost.post}
+          coverUrl={selectedPost.coverUrl}
           onClose={() => setSelectedPost(null)}
           onRequireAuth={() => setShowAuthModal(true)}
           onRequireUpgrade={() => setShowPaywall(true)}
