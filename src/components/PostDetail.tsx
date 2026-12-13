@@ -14,7 +14,7 @@ import { useNarration } from '@/hooks/useNarration';
 
 interface PostDetailProps {
   post: Post;
-  coverUrl: string;
+  coverUrl: string | null;
   onClose: () => void;
   onRequireAuth: () => void;
   onRequireUpgrade: () => void;
@@ -207,10 +207,11 @@ export function PostDetail({ post, coverUrl, onClose, onRequireAuth, onRequireUp
 
           {/* Article */}
           <article className="animate-slide-up overflow-hidden rounded-3xl border border-ink-800 bg-ink-900/80 shadow-2xl shadow-black/50">
-            <div className="relative h-56 overflow-hidden sm:h-80">
+            <div className="relative aspect-video overflow-hidden">
               <CoverImage
                 src={coverUrl}
                 alt={post.title}
+                fallbackLabel={post.category}
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent" />

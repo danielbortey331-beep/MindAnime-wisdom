@@ -25,8 +25,7 @@ import { SettingsSheet } from '@/components/SettingsSheet';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { startReminderWatcher } from '@/lib/reminders';
 import { BottomTabBar, type TabId } from '@/components/BottomTabBar';
-import { CoverImage } from '@/components/CoverImage';
-import { getCoverAssignments, getCoverUrl } from '@/lib/covers';
+import { getCoverUrl } from '@/lib/covers';
 
 interface FeedPost extends Post {
   vote_count: number;
@@ -36,7 +35,7 @@ interface FeedPost extends Post {
 
 interface SelectedPost {
   post: FeedPost;
-  coverUrl: string;
+  coverUrl: string | null;
 }
 
 const WELCOME_SEEN_KEY = 'mindanime-welcome-seen';
@@ -220,7 +219,7 @@ function App() {
     fetchPosts();
   };
 
-  const handlePostClick = (post: FeedPost, coverUrl: string) => {
+  const handlePostClick = (post: FeedPost, coverUrl: string | null) => {
     if (!isAdmin && PREMIUM_CATEGORIES.includes(post.category)) {
       setLockedCategory(post.category);
       setShowPremiumLock(true);
@@ -264,8 +263,6 @@ function App() {
   const sortedPosts = [...filteredPosts].sort((a, b) =>
     sortBy === 'top' ? b.vote_count - a.vote_count : 0,
   );
-  const coverAssignments = getCoverAssignments(sortedPosts);
-
   const totalVotes = posts.reduce((sum, p) => sum + p.vote_count, 0);
   const totalComments = posts.reduce((sum, p) => sum + p.comment_count, 0);
 
@@ -309,14 +306,6 @@ function App() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-ink-800/60">
-        <div className="absolute inset-0">
-          <CoverImage
-            src="/covers/psychology1_(1).jpg"
-            alt=""
-            loading="eager"
-            className="h-full w-full object-cover opacity-20"
-          />
-        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/85 to-ink-950" />
         <div className="absolute left-1/2 top-0 h-[400px] w-[600px] -translate-x-1/2 rounded-full bg-gold-500/5 blur-[120px]" />
 
@@ -468,7 +457,7 @@ function App() {
         ) : (
           <div className="grid gap-5">
             {sortedPosts.map((post, i) => {
-              const coverUrl = coverAssignments.get(post.id) ?? getCoverUrl(post.category, 0);
+              const coverUrl = getCoverUrl(post.title);
               return (
                 <PostCard
                   key={post.id}

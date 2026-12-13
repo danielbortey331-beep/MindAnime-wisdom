@@ -11,7 +11,7 @@ interface PostCardProps {
   onVote: () => void;
   onClick: () => void;
   index: number;
-  coverUrl: string;
+  coverUrl: string | null;
   locked?: boolean;
 }
 
@@ -35,10 +35,11 @@ export function PostCard({
       className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-ink-800 bg-ink-900/60 transition-all duration-300 hover:border-ink-700 hover:shadow-2xl hover:shadow-black/40"
       style={{ animationDelay: `${index * 80}ms` }}
     >
-      <div className="relative h-44 overflow-hidden sm:h-52">
+      <div className="relative aspect-video overflow-hidden">
         <CoverImage
           src={coverUrl}
           alt={post.title}
+          fallbackLabel={post.category}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/30 to-transparent" />
