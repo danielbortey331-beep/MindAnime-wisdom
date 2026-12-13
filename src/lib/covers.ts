@@ -27,6 +27,8 @@ const coverAssignments: Record<string, string> = {
   'the singularity: when machine intelligence exceeds human': '/covers/tech3.jpg',
 };
 
+export const COVER_URLS = [...new Set(Object.values(coverAssignments))];
+
 export function getCoverUrl(title: string): string | null {
   return coverAssignments[title.trim().toLowerCase()] ?? null;
 }

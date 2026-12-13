@@ -214,7 +214,7 @@ export function PostDetail({ post, coverUrl, onClose, onRequireAuth, onRequireUp
                 fallbackLabel={post.category}
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/40 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink-950/70 to-transparent" />
               <div className="absolute bottom-4 left-6 flex items-center gap-3 sm:left-10">
                 <span className="inline-flex items-center rounded-full border border-gold-500/30 bg-ink-950/70 px-3.5 py-1.5 text-xs font-medium tracking-wide text-gold-400 backdrop-blur-sm">
                   {post.category}

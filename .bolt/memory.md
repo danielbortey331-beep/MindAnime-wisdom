@@ -6,6 +6,7 @@
 - Target audience: users seeking self-improvement / motivational content in a premium editorial format.
 - Content model includes posts with: title, excerpt, author, readTime, category, imageUrl; some posts are premium (gated, lock icon).
 - Engagement features: voting and comment counts on post cards.
+- ~26 mapped cover image files are preloaded at app startup.
 
 ## Brand personality & voice
 
@@ -16,22 +17,23 @@
 
 - Dark mode editorial aesthetic; zinc-based dark palette (zinc-950 / zinc-800 / zinc-700) with amber accent for category badges (amber-950/amber-800).
 - Cards: rounded-2xl, border, shadow-2xl, subtle hover scale + border highlight, active scale.
-- Post card image area: aspect-video, object-cover, gradient overlay (top-to-bottom zinc fade) for legibility.
-- Image loading pattern: opacity fade-in on load; branded gradient placeholder while loading or on error showing "Wisdom on: {title}"; fallback to `/default-wisdom-cover.webp` when imageUrl empty.
+- Post card cover area: fixed height + aspect ratio, `object-fit: cover`. Cover image must render immediately and eagerly — no lazy loading, IntersectionObserver, opacity fade-in, or "wait until loaded" gating.
+- Gradients/overlays must sit BEHIND the image, never on top. Only a thin dark fade at the very bottom edge (for text readability) is allowed over the image. Gradient + category-name placeholder shown only on image load failure (onError).
+- Feed cards and lesson detail page must use the exact same image component and image source.
 - Typography: bold titles, zinc-50; excerpts zinc-400 with line-clamp-2; meta text zinc-500.
-- Components observed in app (current working version): PostCard with vote button, comment count, premium lock icon — differs from pasted reference snippet.
+- Components: PostCard with vote button, comment count, premium lock icon.
 - Stack: Vite + React (JSX), Tailwind CSS, Lucide React icons, `@/` path alias to `src/`.
 
 ## Decisions, constraints & rationale
 
 - `.bolt/prompt` is authoritative; not duplicated here.
 - Use lucide-react for icons; avoid extra UI packages unless requested.
-- Image resilience matters: implement error + loading states with branded gradient fallback; don't leave blank image areas.
-- Preserve current working PostCard behavior (voting, comments, premium lock) when modifying card design.
+- Cover image visibility is a hard requirement: images must be visible on first paint in the feed without interaction. Root cause of a past feed bug was a shared cover component starting images at `opacity: 0` pending a load callback, leaving only the gradient visible.
+- All cover images are preloaded when the app starts so the feed shows covers immediately.
+- Preserve current PostCard behavior (voting, comments, premium lock) when modifying card design.
+- Fallback cover `/default-wisdom-cover.webp` used when imageUrl empty.
 
 ## Open questions & assumptions
 
-- Unclear whether the pasted PostCard should replace the current one or only inform specific fixes (image loading/fallback).
-- Assumed existing project has `Post` type and current PostCard with vote/comment/premium features; verify before replacing.
-- Default fallback image `/default-wisdom-cover.webp` assumed to exist or needs to be added.
-- No confirmation yet on exact card design direction going forward.
+- Assumed the `Post` type and current PostCard features remain the baseline; verify before large refactors.
+- No confirmation yet on broader card design direction beyond image-visibility fixes; changes to feed cards should stay scoped to the image issue unless requested otherwise.

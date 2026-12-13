@@ -25,7 +25,7 @@ import { SettingsSheet } from '@/components/SettingsSheet';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { startReminderWatcher } from '@/lib/reminders';
 import { BottomTabBar, type TabId } from '@/components/BottomTabBar';
-import { getCoverUrl } from '@/lib/covers';
+import { COVER_URLS, getCoverUrl } from '@/lib/covers';
 
 interface FeedPost extends Post {
   vote_count: number;
@@ -43,6 +43,13 @@ const BANNER_DISMISSED_KEY = 'mindanime-banner-dismissed';
 
 function App() {
   const { user, profile } = useAuth();
+
+  useEffect(() => {
+    for (const url of COVER_URLS) {
+      const image = new Image();
+      image.src = url;
+    }
+  }, []);
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<Category>('All');

@@ -42,7 +42,7 @@ export function PostCard({
           fallbackLabel={post.category}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/30 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-950/70 to-transparent" />
         {locked && (
           <div className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-gold-500/40 bg-ink-950/80 backdrop-blur-sm">
             <Lock className="h-4 w-4 text-gold-400" strokeWidth={2.5} />
