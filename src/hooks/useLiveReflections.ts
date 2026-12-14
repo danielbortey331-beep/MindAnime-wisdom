@@ -15,7 +15,25 @@ interface VoteEventRow {
   user_id?: string | null;
 }
 
-const SAVE_ERROR = 'Your reflection could not be posted. Please try again.';
+function getSaveErrorMessage(error: {
+  code?: string;
+  message: string;
+  details?: string | null;
+  hint?: string | null;
+}): string {
+  console.error('Comment post failed in Supabase', {
+    code: error.code,
+    message: error.message,
+    details: error.details,
+    hint: error.hint,
+  });
+
+  if (error.code === '42501') {
+    return 'The database blocked this comment because this account is not allowed to post it.';
+  }
+
+  return `The database could not save this comment: ${error.message}`;
+}
 
 function applyVoteChange(
   reflections: Reflection[],
@@ -196,9 +214,14 @@ export function useLiveReflections(postId: string) {
         .select('*')
         .single();
 
-      if (error || !data) {
+      if (error) {
         setReflections((prev) => prev.filter((item) => item.id !== tempId));
-        return SAVE_ERROR;
+        return getSaveErrorMessage(error);
+      }
+
+      if (!data) {
+        setReflections((prev) => prev.filter((item) => item.id !== tempId));
+        return 'The database did not return the saved comment.';
       }
 
       const saved = data as Comment;
